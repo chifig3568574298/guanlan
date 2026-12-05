@@ -111,6 +111,7 @@ useEffect(() => {
 
   const selectArticle = (id: number) => {
     setActiveId(id);
+    setMobileReading(true);    
     setArticles((items) => items.map((item) => item.id === id ? { ...item, unread: false } : item));
     void fetch("/api/reader/articles", { method:"PATCH", headers:{ "content-type":"application/json" }, body:JSON.stringify({ id, unread:false }) });
   };
