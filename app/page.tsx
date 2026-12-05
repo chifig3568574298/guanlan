@@ -59,25 +59,14 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [theme, setTheme] = useState<Theme>("light");
   const [authenticated, setAuthenticated] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [mobileReading, setMobileReading] = useState(false);
-  
-useEffect(() => {
-  const check = () => setIsMobile(window.innerWidth <= 620);
-  check();
-  window.addEventListener("resize", check);
-  return () => window.removeEventListener("resize", check);
-}, []);
-
-// 切换分类时自动退出手机阅读视图
-useEffect(() => {
-  setMobileReading(false);
-}, [section]);
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [manageQuery, setManageQuery] = useState("");
   const [feedDrafts, setFeedDrafts] = useState<Feed[]>([]);
+  // 移动端状态
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileReading, setMobileReading] = useState(false);
   const t = copy[language];
 
   useEffect(() => {
@@ -100,6 +89,19 @@ useEffect(() => {
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("guanlan-theme", theme); }, [theme]);
   useEffect(() => { document.documentElement.lang = language === "zh" ? "zh-CN" : "en"; localStorage.setItem("guanlan-language", language); }, [language]);
 
+  // 移动端：监听屏幕宽度
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 620);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  // 移动端：切换分类时退出阅读视图
+  useEffect(() => {
+    setMobileReading(false);
+  }, [section]);
+
   const visible = useMemo(() => articles.filter((article) => {
     const inSection = section === "inbox" ? true : section === "starred" ? article.starred : section === "unread" ? article.unread : article.feedId === section;
     const text = language === "en" ? `${article.en.title}${article.en.source}${article.en.excerpt}` : `${article.title}${article.source}${article.excerpt}`;
@@ -111,7 +113,7 @@ useEffect(() => {
 
   const selectArticle = (id: number) => {
     setActiveId(id);
-    setMobileReading(true);    
+    setMobileReading(true); // 移动端：进入阅读视图
     setArticles((items) => items.map((item) => item.id === id ? { ...item, unread: false } : item));
     void fetch("/api/reader/articles", { method:"PATCH", headers:{ "content-type":"application/json" }, body:JSON.stringify({ id, unread:false }) });
   };
@@ -258,7 +260,8 @@ useEffect(() => {
           </nav>
         </aside>
 
-        <section className={`article-list ${compact ? "compact" : ""}`}>
+        {/* 移动端：进入阅读视图时隐藏列表 */}
+        <section className={`article-list ${compact ? "compact" : ""} ${isMobile && mobileReading ? "hidden" : ""}`}>
           <div className="list-header">
             <div><p>{t.space}</p><h1>{section === "starred" ? t.starred : section === "unread" ? t.unread : feeds.find((f) => f.id === section) ? feedName(feeds.find((f) => f.id === section)!) : t.all}</h1></div>
             <div className="list-tools"><button onClick={() => setCompact((value) => !value)} aria-label="Density">{compact ? "☷" : "☰"}</button><button onClick={markAllRead}>{t.markAll}</button></div>
@@ -274,9 +277,10 @@ useEffect(() => {
           </div>
         </section>
 
-        <section className="reader">
+        {/* 移动端：未进入阅读视图时隐藏阅读器 */}
+        <section className={`reader ${isMobile && !mobileReading ? "hidden" : ""}`}>
           {active ? <>
-            <div className="reader-actions"> onClick={() => setMobileReading(false)}>‹<button aria-label="返回列表">‹</button><div><button onClick={() => toggleStar(active.id)} className={active.starred ? "starred" : ""} aria-label="星标">{active.starred ? "★" : "☆"}</button></div></div>
+            <div className="reader-actions"><button aria-label="返回列表" onClick={() => setMobileReading(false)}>‹</button><div><button onClick={() => toggleStar(active.id)} className={active.starred ? "starred" : ""} aria-label="星标">{active.starred ? "★" : "☆"}</button></div></div>
             <article className="reading-pane">
               <div className="reading-source"><div className="source-icon">{active.accent}</div><div><strong>{localized(active).source}</strong><span>{localized(active).time} · {t.readTime}</span></div><button>{t.subscribed}</button></div>
               <h1>{localized(active).title}</h1>
