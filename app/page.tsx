@@ -59,6 +59,20 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [theme, setTheme] = useState<Theme>("light");
   const [authenticated, setAuthenticated] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileReading, setMobileReading] = useState(false);
+  
+useEffect(() => {
+  const check = () => setIsMobile(window.innerWidth <= 620);
+  check();
+  window.addEventListener("resize", check);
+  return () => window.removeEventListener("resize", check);
+}, []);
+
+// 切换分类时自动退出手机阅读视图
+useEffect(() => {
+  setMobileReading(false);
+}, [section]);
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
