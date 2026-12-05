@@ -264,7 +264,11 @@ export default function Home() {
         <section className={`article-list ${compact ? "compact" : ""} ${isMobile && mobileReading ? "hidden" : ""}`}>
           <div className="list-header">
             <div><p>{t.space}</p><h1>{section === "starred" ? t.starred : section === "unread" ? t.unread : feeds.find((f) => f.id === section) ? feedName(feeds.find((f) => f.id === section)!) : t.all}</h1></div>
-            <div className="list-tools"><button onClick={refreshContent} title={language === "zh" ? "刷新 RSS" : "Refresh RSS"} aria-label={language === "zh" ? "刷新 RSS" : "Refresh RSS"}>↻</button><button onClick={() => setCompact((value) => !value)} aria-label="Density">{compact ? "☷" : "☰"}</button><button onClick={markAllRead}>{t.markAll}</button>
+            <div className="list-tools">
+              <button onClick={refreshContent} title={language === "zh" ? "刷新 RSS" : "Refresh RSS"} aria-label={language === "zh" ? "刷新 RSS" : "Refresh RSS"}>↻</button>
+              <button onClick={() => setCompact((value) => !value)} aria-label="Density">{compact ? "☷" : "☰"}</button>
+              <button onClick={markAllRead}>{t.markAll}</button>
+            </div>
           </div>
           <div className="date-row"><span>{t.today}</span><i /><b>{visible.filter((a) => a.unread).length} {t.unreadSuffix}</b></div>
           <div className="cards">
